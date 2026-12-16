@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#08090d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="BTC Signal Lab">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>CART3R BTC Signal Lab</title>
+<style>
+:root{color-scheme:dark;--bg:#08090d;--panel:#12151d;--panel2:#191d27;--line:#303746;--red:#ff4054;--green:#35d69a;--muted:#929bad;--text:#f3f5f9}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#211018 0,#08090d 48%);color:var(--text);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 14px calc(24px + env(safe-area-inset-bottom))}
+main{max-width:760px;margin:auto}.top{display:flex;justify-content:space-between;align-items:center;padding:22px 2px 16px}.brand{font-size:12px;letter-spacing:2px;color:#ff7885;font-weight:800}.sub{font-size:11px;color:var(--muted);margin-top:5px}.pill{border:1px solid #276e56;color:var(--green);padding:6px 9px;border-radius:20px;font-size:10px;font-weight:800;letter-spacing:1px}
+h1{font-size:25px;margin:5px 0 16px;letter-spacing:-.6px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.card{background:linear-gradient(145deg,#171b25,#10131a);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}.label{font-size:10px;color:var(--muted);letter-spacing:1.3px;text-transform:uppercase;font-weight:700}.price{font-size:clamp(25px,7vw,36px);font-weight:800;letter-spacing:-1px;margin:8px 0 3px;font-variant-numeric:tabular-nums}.muted{color:var(--muted);font-size:12px}.timer{font-size:30px;font-weight:800;margin:8px 0 2px;font-variant-numeric:tabular-nums}.section{margin:22px 0 10px;display:flex;justify-content:space-between;align-items:center}.section h2{font-size:14px;letter-spacing:1px;margin:0}.tag{font-size:10px;color:#ff9aa4;background:#35141c;border-radius:20px;padding:5px 8px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}label{font-size:11px;color:var(--muted);display:block;margin-bottom:6px}input,select{width:100%;border:1px solid var(--line);background:#0b0e14;color:var(--text);border-radius:10px;padding:13px 11px;font-size:16px;min-width:0}button{border:0;border-radius:11px;background:var(--red);color:white;font-size:14px;font-weight:800;padding:13px 15px;cursor:pointer}.secondary{background:#252b37;border:1px solid #3b4352}.full{grid-column:1/-1}.target-list{display:grid;gap:9px}.target{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:13px}.target-head{display:flex;justify-content:space-between;align-items:center;gap:10px}.direction{font-size:10px;font-weight:900;letter-spacing:1px;padding:5px 8px;border-radius:7px}.over{color:var(--green);background:#103629}.under{color:#ff8390;background:#391720}.target-price{font-size:20px;font-weight:800;margin:8px 0 3px}.target-foot{display:flex;justify-content:space-between;align-items:center;gap:8px}.remove{background:transparent;color:#9ba4b5;border:1px solid #3a414e;padding:7px 9px;font-size:11px}.empty{color:var(--muted);font-size:13px;text-align:center;padding:22px;border:1px dashed var(--line);border-radius:12px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}.stat strong{display:block;font-size:22px;margin-top:6px}.history{display:grid;gap:7px}.history-row{display:flex;justify-content:space-between;gap:10px;padding:11px;background:var(--panel);border-radius:10px;font-size:12px}.good{color:var(--green)}.bad{color:#ff7e8b}.notice{margin-top:17px;border:1px solid #5b3d20;background:#211a12;border-radius:12px;padding:12px;color:#e8d2ae;font-size:11px;line-height:1.5}.feed{display:inline-block;width:7px;height:7px;border-radius:50%;background:#737b89;margin-right:6px}.feed.live{background:var(--green);box-shadow:0 0 9px var(--green)}.footer{text-align:center;color:#697386;font-size:10px;padding:22px 0 4px;letter-spacing:1px}
+@media(max-width:390px){body{padding-left:10px;padding-right:10px}.card{padding:13px}form{gap:7px}.timer{font-size:26px}}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><div><div class="brand">CART3R.JAILBREAK // BTC SIGNAL LAB</div><div class="sub">EDUCATIONAL SPOT-PRICE SIMULATOR · v1.0</div></div><div class="pill">PAPER MODE</div></header>
+<h1>Bitcoin target monitor</h1>
+<div class="grid">
+ <section class="card"><div class="label">Live BTC / USD</div><div class="price" id="price">$—</div><div class="muted"><span class="feed" id="feedDot"></span><span id="feedText">Connecting to Coinbase feed…</span></div></section>
+ <section class="card"><div class="label">Next 15-minute close</div><div class="timer" id="countdown">--:--</div><div class="muted" id="closeAt">UTC interval</div></section>
+</div>
+<div class="section"><h2>ADD A TARGET</h2><span class="tag">MULTI-TARGET</span></div>
+<section class="card">
+ <form id="targetForm">
+  <div><label for="targetPrice">BTC target price (USD)</label><input id="targetPrice" type="number" min="0.01" step="0.01" placeholder="e.g. 95000" required></div>
+  <div><label for="direction">Expected at interval close</label><select id="direction"><option value="OVER">OVER</option><option value="UNDER">UNDER</option></select></div>
+  <button class="full" type="submit">＋ Add paper target</button>
+ </form>
+ <p class="muted" style="line-height:1.5;margin:12px 0 0">Each target is scored against the BTC spot price at the next UTC quarter-hour close. Add several targets at once.</p>
+</section>
+<div class="section"><h2>ACTIVE TARGETS</h2><span class="muted" id="targetCount">0 targets</span></div>
+<div class="target-list" id="targets"><div class="empty">No targets yet. Add a price level above to begin.</div></div>
+<div class="section"><h2>PAPER PERFORMANCE</h2><button class="secondary" id="resetStats" style="padding:7px 10px;font-size:11px">Reset results</button></div>
+<div class="stats">
+ <div class="stat"><div class="label">Accuracy</div><strong id="accuracy">—</strong></div>
+ <div class="stat"><div class="label">Correct</div><strong id="correct">0</strong></div>
+ <div class="stat"><div class="label">Scored</div><strong id="scored">0</strong></div>
+</div>
+<div class="section"><h2>RECENT RESULTS</h2><span class="muted">Latest 20</span></div>
+<div class="history" id="history"><div class="empty">Results will appear after a 15-minute interval closes.</div></div>
+<div class="section"><h2>ALERTS & CONTROLS</h2></div>
+<section class="card">
+ <p class="muted" style="line-height:1.5;margin-top:0">Alerts fire once per target when the live spot price first reaches its OVER or UNDER condition. Keep this page open for live monitoring.</p>
+ <button class="secondary full" id="notifyBtn">Enable browser notifications</button>
+ <p class="muted" id="notifyStatus" style="margin-bottom:0">In-page alerts are always enabled. Browser notifications depend on iOS/Safari support and permission.</p>
+</section>
+<div class="notice"><strong>Important:</strong> This is an educational spot-price simulator, not a Kalshi integration, trading recommendation, or prediction of future prices. Coinbase BTC/USD spot price can differ from an exchange's settlement/index price. Paper results are not evidence of future performance. No trades or money movement occur.</div>
+<div class="footer">CART3R.JAILBREAK · SPOT PRICE ONLY · NO REAL-MONEY TRADING</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const fmt=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2}).format(n);
+const quarterEnd=()=>{const d=new Date();d.setUTCSeconds(0,0);d.setUTCMinutes(Math.floor(d.getUTCMinutes()/15)*15+15);return d.getTime()};
+let btc=null, socket=null, reconnectTimer=null, intervalEnd=quarterEnd(), lastScoredEnd=0;
+let targets=JSON.parse(localStorage.getItem('btcLabTargets')||'[]');
+let results=JSON.parse(localStorage.getItem('btcLabResults')||'[]');
+function persist(){localStorage.setItem('btcLabTargets',JSON.stringify(targets));localStorage.setItem('btcLabResults',JSON.stringify(results))}
+function connect(){
+ clearTimeout(reconnectTimer);
+ try{
+  socket=new WebSocket('wss://ws-feed.exchange.coinbase.com');
+  socket.onopen=()=>{socket.send(JSON.stringify({type:'subscribe',product_ids:['BTC-USD'],channels:['ticker']}));$('feedText').textContent='Live · Coinbase BTC-USD';$('feedDot').classList.add('live')};
+  socket.onmessage=e=>{const m=JSON.parse(e.data);if(m.type==='ticker'&&m.product_id==='BTC-USD'&&m.price){btc=Number(m.price);$('price').textContent=fmt(btc);checkAlerts()}};
+  socket.onerror=()=>{ $('feedText').textContent='Feed error · reconnecting';$('feedDot').classList.remove('live')};
+  socket.onclose=()=>{ $('feedText').textContent='Disconnected · reconnecting';$('feedDot').classList.remove('live');reconnectTimer=setTimeout(connect,4000)};
+ }catch(e){$('feedText').textContent='Unable to connect';reconnectTimer=setTimeout(connect,5000)}
+}
+function notify(title,body){
+ $('notifyStatus').textContent=title+' — '+body;
+ if('Notification' in window && Notification.permission==='granted'){try{new Notification(title,{body})}catch(e){}}
+}
+function checkAlerts(){
+ if(btc===null)return;
+ targets.forEach(t=>{
+  const reached=t.direction==='OVER'?btc>=t.price:btc<=t.price;
+  if(reached&&!t.alerted){t.alerted=true;persist();notify(t.direction+' target reached',`BTC ${fmt(btc)} · target ${fmt(t.price)}`);renderTargets()}
+ });
+}
+function renderTargets(){
+ $('targetCount').textContent=targets.length+' target'+(targets.length===1?'':'s');
+ $('targets').innerHTML=targets.length?'': '<div class="empty">No active targets. Add a price level above to begin.</div>';
+ targets.forEach(t=>{
+  const el=document.createElement('div');el.className='target';
+  const reached=t.alerted?' · CONDITION REACHED':' · WAITING';
+  el.innerHTML=`<div class="target-head"><span class="direction ${t.direction.toLowerCase()}">${t.direction}</span><span class="muted">${t.alerted?'ALERT SENT':'MONITORING'}</span></div><div class="target-price">${fmt(t.price)}</div><div class="target-foot"><span class="muted">${t.createdLabel}${reached}</span><button class="remove" data-id="${t.id}">Remove</button></div>`;
+  el.querySelector('button').addEventListener('click',()=>{targets=targets.filter(x=>x.id!==t.id);persist();renderTargets()});
+  $('targets').appendChild(el);
+ });
+}
+function renderStats(){
+ const n=results.length,w=results.filter(r=>r.hit).length;
+ $('accuracy').textContent=n?Math.round(w/n*100)+'%':'—';$('correct').textContent=w;$('scored').textContent=n;
+ $('history').innerHTML=n?'':'<div class="empty">Results will appear after a 15-minute interval closes.</div>';
+ results.slice(0,20).forEach(r=>{
+  const el=document.createElement('div');el.className='history-row';
+  const left=document.createElement('span');left.textContent=`${r.direction} ${fmt(r.target)} · Close ${fmt(r.close)}`;
+  const right=document.createElement('strong');right.className=r.hit?'good':'bad';right.textContent=r.hit?'CORRECT':'INCORRECT';
+  el.append(left,right);$('history').appendChild(el);
+ });
+}
+function scoreInterval(end){
+ if(btc===null)return;
+ const closing=btc;
+ targets.forEach(t=>{
+  const hit=t.direction==='OVER'?closing>t.price:closing<t.price;
+  results.unshift({direction:t.direction,target:t.price,close:closing,hit,time:new Date(end).toISOString()});
+ });
+ results=results.slice(0,200);
+ targets=targets.map(t=>({...t,alerted:false}));
+ lastScoredEnd=end;persist();renderStats();renderTargets();
+ if(targets.length)notify('15-minute paper results saved',`${targets.length} target(s) scored at ${fmt(closing)}.`);
+}
+function tick(){
+ const now=Date.now();
+ if(now>=intervalEnd){scoreInterval(intervalEnd);intervalEnd=quarterEnd()}
+ const remaining=Math.max(0,intervalEnd-now),mins=Math.floor(remaining/60000),secs=Math.floor((remaining%60000)/1000);
+ $('countdown').textContent=String(mins).padStart(2,'0')+':'+String(secs).padStart(2,'0');
+ $('closeAt').textContent='Closes '+new Date(intervalEnd).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',timeZone:'UTC'})+' UTC';
+}
+$('targetForm').addEventListener('submit',e=>{
+ e.preventDefault();const price=Number($('targetPrice').value),direction=$('direction').value;
+ if(!Number.isFinite(price)||price<=0)return;
+ targets.push({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),price,direction,alerted:false,createdLabel:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})});
+ persist();renderTargets();$('targetPrice').value='';checkAlerts();
+});
+$('notifyBtn').addEventListener('click',async()=>{
+ if(!('Notification'in window)){$('notifyStatus').textContent='Browser notifications are not supported here. In-page alerts remain active.';return}
+ try{const p=await Notification.requestPermission();$('notifyStatus').textContent=p==='granted'?'Browser notifications enabled.':'Permission not granted; keep the dashboard open for in-page alerts.'}catch(e){$('notifyStatus').textContent='Could not request notification permission.'}
+});
+$('resetStats').addEventListener('click',()=>{if(confirm('Clear all paper results? Active targets will remain.')){results=[];persist();renderStats()}});
+renderTargets();renderStats();connect();tick();setInterval(tick,250);
+</script>
+<script>
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./service-worker.js").catch(() => {}));
+}
+</script>
+</body>
+</html>
